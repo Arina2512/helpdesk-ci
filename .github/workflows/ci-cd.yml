@@ -18,7 +18,6 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-
       - run: npm ci
       - run: npm run lint
 
@@ -39,19 +38,18 @@ jobs:
           --health-interval 3s
           --health-timeout 3s
           --health-retries 20
-        env:
-          DB_HOST: localhost
-          DB_PORT: 5432
-          DB_NAME: helpdesk_test
-          DB_USER: student
-          DB_PASSWORD: local_training_only
-        steps:
-          - uses: actions/checkout@v6
-          - uses: actions/setup-node@v6
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: helpdesk_test
+      DB_USER: student
+      DB_PASSWORD: local_training_only
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: npm
-
       - run: npm ci
       - run: npm test
       - run: npm run test:integration
@@ -60,7 +58,6 @@ jobs:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-
     permissions:
       contents: read
       packages: write
@@ -73,9 +70,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
       - name: Build image
-        run: >-
-          docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-          -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" .
+        run: docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" .
       - run: docker push "$IMAGE:$GITHUB_SHA"
       - run: docker push "$IMAGE:latest"
-
