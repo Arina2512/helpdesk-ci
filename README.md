@@ -38,3 +38,31 @@ docker compose down
 В готовом варианте job lint запускает ESLint, test — Jest и настоящие API/SQL-проверки с PostgreSQL. build-and-push публикует образ только после успешных проверок при push в main. При PR и push в develop эта задача пропускается. GITHUB_TOKEN выдаёт GitHub автоматически; создавать PAT для workflow не нужно.
 
 Заполните перед сдачей: ФИО, группа, ссылки на PR, упавший и успешный запуски Actions, полный SHA релизного коммита, адрес образа GHCR. Добавьте в README объяснение CI/Delivery/Deployment и порядок проверки опубликованного образа.
+
+ФИО: Гюльметова Арина Р.
+
+Группа: 3Р1
+
+Ссылка на упавший запуск: https://github.com/Arina2512/helpdesk-ci/actions/runs/49143878882/job/151174952905?pr=2
+
+Ссылка на успешный запуск: https://github.com/Arina2512/helpdesk-ci/actions/runs/49145758740
+
+Полный SHA релизного коммита: 
+
+Адрес образа GHCR: 
+
+Объяснение CI/Delivery/Deployment: 
+CI: При каждом пуше в ветке 'main', 'develop' или создании Pull Request запускаются автоматические проверки (ESLint и тесты). Это позволяет обнаружить ошибки до того, как код попадет в основную ветку. 
+Delivery: После успешного прохождения тестов в ветке `main` наш пайплайн автоматически собирает Docker-образ и публикует его в GitHub Container Registry (GHCR) с тегами 'latest' и полным SHA коммита. Это гарантирует, что в реестр попадает только проверенный артефакт.
+Deployment: Процесс запуска опубликованного образа на сервере. В рамках этой работы автоматический деплой не настроен, запуск выполняется вручную с помощью Docker Compose.
+
+Порядок проверки опубликованного образа:
+1. Скачать образ из GHCR: docker pull ghcr.io/arina2512/helpdesk-ci:latest
+
+2. Запустить приложение и базу данных: docker compose up -d --no-build
+
+3. Проверить здоровье сервиса: curl -f http://localhost:3001/health
+
+4. Создать заявку с приоритетом critical и проверить, что response_minutes равно 15: curl -f -H "Content-Type: application/json" -d '{"title":"Тестовая критическая заявка","priority":"critical"}' http://localhost:3001/tickets
+
+5. Остановить контейнеры: docker compose down эт и есть шаги?
